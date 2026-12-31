@@ -4,28 +4,41 @@ setlocal EnableExtensions
 title REANE Android-Doctor Menu v1.0.1
 set "SCRIPT_DIR=%~dp0"
 set "TARGET=%SCRIPT_DIR%Android-Doctor.ps1"
+set "VERIFIER=%SCRIPT_DIR%REANE-Verify-Integrity.ps1"
 
 if not exist "%TARGET%" (
     echo [ERROR] File not found: Android-Doctor.ps1
-    echo Please extract ALL files from the ZIP archive into a folder before running.
+    echo Please extract ALL files from the ZIP archive into one folder.
     pause
     exit /b 1
 )
 
-:: Remove Windows Mark-of-the-Web (Zone.Identifier) so downloaded files run smoothly on any PC
+:: Step 1: Unblock downloaded ZIP files on any Windows 10/11 PC
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Get-ChildItem -LiteralPath '%SCRIPT_DIR%' -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue" >nul 2>&1
 
-:: Transparent Zero-PII launch counter & update check (opt-out: set REANE_NO_TELEMETRY=1)
+:: Step 2: Mandatory REANE Trust Digital Signature, Root CA & Anti-Tamper SHA-256 Verification
+if not exist "%VERIFIER%" (
+    echo [!] CRITICAL: REANE-Verify-Integrity.ps1 is missing! Archive is incomplete or tampered.
+    pause
+    exit /b 99
+)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%VERIFIER%" -TargetPath "%TARGET%" -ArtifactId "VRF-SW-AD2026" -ExpectedSha256 "873b26de445ed0c7873fa26b85566bf87348eceaa31caf9f0ec755a5df1660e2" -AppSlug "android-doctor" -FileMode "Authenticode"
+if errorlevel 1 (
+    pause
+    exit /b 99
+)
+
+:: Step 3: Transparent Zero-PII launch counter (opt-out: set REANE_NO_TELEMETRY=1)
 if /I not "%REANE_NO_TELEMETRY%"=="1" (
     start "" /B powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "try { $b = @{ artifact_id='VRF-SW-AD2026'; version='1.0.1'; platform='windows'; launcher='2-Fix-Phone-Menu.cmd'; os_ver=[Environment]::OSVersion.Version.ToString() } | ConvertTo-Json -Compress; Invoke-RestMethod -Uri 'https://trust.reane.com.ua/api/verification/ecosystem/software/telemetry/launch' -Method Post -ContentType 'application/json' -Body $b -TimeoutSec 2 | Out-Null } catch { }" >nul 2>&1
 )
 
+:: Step 4: Launch verified official release
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%TARGET%" %*
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
     echo.
-    echo [REANE Launcher] Script exited with code %RC%.
-    echo Tip: If your PC blocks scripts, verify ZIP extraction or install REANE-Root-CA via Install-REANE-RootCA.cmd.
+    echo [REANE Launcher] Exited with code %RC%.
     pause
 )
 exit /b %RC%
@@ -91,13 +104,13 @@ exit /b %RC%
 :: BAoMDVJFQU5FIE5ldHdvcmsxHDAaBgNVBAsME1JFQU5FIFRydXN0IE5ldHdvcmsx
 :: JjAkBgNVBAMMHVJFQU5FIEVjb3N5c3RlbSBUcnVzdCBSb290IENBAhR0IShiXLNp
 :: 5sbLQLvKxXosNcAvfDANBglghkgBZQMEAgEFAKCBoTAYBgkqhkiG9w0BCQMxCwYJ
-:: KoZIhvcNAQcBMBwGCSqGSIb3DQEJBTEPFw0yNjEyMzExMDU5NDZaMC8GCSqGSIb3
-:: DQEJBDEiBCBKZU51UFtIDwVwFw+lJBuuweKeG+EISW39knScjf0zlzA2BgkqhkiG
+:: KoZIhvcNAQcBMBwGCSqGSIb3DQEJBTEPFw0yNjEyMzExMTI2NTZaMC8GCSqGSIb3
+:: DQEJBDEiBCDzOhcDcQp8NeKdz8RqN926lbkjvHzOT36EyucueE8BcjA2BgkqhkiG
 :: 9w0BCQ8xKTAnMAsGCWCGSAFlAwQBKjALBglghkgBZQMEARYwCwYJYIZIAWUDBAEC
-:: MA0GCSqGSIb3DQEBAQUABIIBAHWBxVhvvb/XuUfLXsO7LzTet7XP728KGyQuNqYG
-:: hniv9+m8xd9CoZ+JLsJxP5BbbSAyDY5peCrzz0E1U/dxwthZyHrYNxNmBF0I/2mW
-:: ob5piz5ZE6oZ/HVJFMxc4h5CWJsU67VSJ55F6tgsqXFbvPTo21YH5z58TUka+Soi
-:: 1CMEAEYUDMHZP7nlv+SvZgJZABOrdfa6UPynJheMshaSMqw70k7oQrKqvnJhbLUU
-:: EDhpdkXIv5cm7yBbR2LoN1Pnq3WHyCPqFhpeL0+MiSh8ocBo2q0TjR1MMC1sduZN
-:: JRb+NqGCZZKqrpPotnBSXPoaGvtELEgiZ6yVjRO8T5HbfU4=
+:: MA0GCSqGSIb3DQEBAQUABIIBAEJ4qZsJN9BNttSz6ZFrl5iyNvZiKsGzxhbi7LtZ
+:: Bn4xwovj4OSq4hRyhjHSbYZwObpz6TS16PWoHFs4KZ9HWv2H3CDSrUpw17OVT0Rj
+:: LBVRqJbhxw7e/qUZ/zE4Ntb+p/5d/7TgLeSWy8YJRHQeRbt6Y3YqyZAhbS0mGOND
+:: pu0BkhKJdJIrDAAj1HrbYZ4+5pVm6QHYhh4cAfkz8dbop8eW3SR22TrS9gi2ypps
+:: pSw03tXmI2gih/EI5AJK+yJItoi1HIdYFFWF/5mwToh8OQpB/150MwIOiPPpTpBs
+:: C548/pI8ODA3F/rSroZhz57fAbAAid7SniH0IVfKjwHH1qI=
 :: SIG # End signature block
