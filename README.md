@@ -2,7 +2,7 @@
 
 [![REANE Trust](https://img.shields.io/badge/REANE_Trust-Authenticode_Verified-10b981?style=for-the-badge)](https://trust.reane.com.ua/releases.html?app=android-doctor)
 [![ClamAV](https://img.shields.io/badge/ClamAV_Enterprise-CLEAN-34d399?style=for-the-badge)](https://trust.reane.com.ua/releases.html?app=android-doctor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%2F63-brightgreen?style=for-the-badge)](https://www.virustotal.com/gui/file/ddb1d12861ce3119fc5cfc10162408a848630dfd4c22bf81378a7127a881e27d)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%2F63-brightgreen?style=for-the-badge)](https://www.virustotal.com/gui/file/873b26de445ed0c7873fa26b85566bf87348eceaa31caf9f0ec755a5df1660e2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge)](./LICENSE)
 
 REANE Android-Doctor v1.0.1 — открытый инструмент для диагностики мобильной связи, APN IPv4/IPv6, Private DNS (DoT), 5G NR, ОЗУ, батареи и рекламных системных сервисов Android через ADB без root-прав. Перед любыми изменениями автоматически создаёт JSON-бэкап и формирует автономный HTML-отчёт «ДО → ПОСЛЕ» с гарантированным 1-клик откатом.
@@ -24,6 +24,7 @@ REANE Android-Doctor v1.0.1 — открытый инструмент для д�
 
 ## ✨ Возможности
 
+- Встроенная проверка цифровой подписи, авто-предложение установки REANE Root CA и блокировка при модификации файла (SHA-256 Anti-Tamper)
 - Работает без root и без удаления личных данных (Android 10–15+, HyperOS/MIUI, Samsung OneUI, AOSP/Pixel)
 - Умный фикс APN IPv4, Private DNS (1.1.1.1 / dns.google) и диагностика 5G NR с авто-откатом при сбое
 - Оптимизация ОЗУ и фонового сканирования Wi-Fi + проверка Xiaomi Greeze freezer и износа батареи
@@ -46,27 +47,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://trust.reane.
 
 ---
 
-## 🛡️ Безопасность, подпись и аудит
+## 🛡️ Безопасность, подпись и защита от модификации (Anti-Tamper)
 
+- **Обязательная проверка при запуске (`REANE Trust Integrity Guard`):** перед запуском проверяется криптографическая подпись (`Authenticode` / `PKCS#7`), наличие корневого сертификата **REANE Ecosystem Trust Root CA** на ПК (если не установлен — лаунчер предлагает установить его в 1 клик) и точное совпадение `SHA-256` с официальным реестром REANE Trust.
+- **Защита от модификации:** если исходный код был изменён пользователем (Open-Source MIT) или повреждён/подменён, хеш и подпись больше не совпадают — лаунчер **блокирует запуск (`Exit 99`)** с понятным предупреждением и ссылкой на официальный оригинал.
 - **Цифровая подпись:** `Microsoft Windows Authenticode SIP V1 + RFC 3161 TSA (REANE Code Signing CA)`
 - **Издатель:** `REANE Official Release Signer` (Root CA SHA-1: `11E7E4087D771BE3FF4582C8E8045680A966ABDB`)
 - **ClamAV Enterprise Daemon (3.6M+ сигнатур):** `CLEAN` (основной файл и ZIP-архив)
-- **VirusTotal v3:** [0/63 — открыть живой отчёт ↗](https://www.virustotal.com/gui/file/ddb1d12861ce3119fc5cfc10162408a848630dfd4c22bf81378a7127a881e27d)
-- **ZIP SHA-256:** `0c864977dcf330a464cb1a5e14c110b8a3cc06b754cec932c317b39f3d21a348`
+- **VirusTotal v3:** [0/63 — открыть живой отчёт ↗](https://www.virustotal.com/gui/file/873b26de445ed0c7873fa26b85566bf87348eceaa31caf9f0ec755a5df1660e2)
+- **ZIP SHA-256:** `7e0a3910723f7aa95df11c73b04d4e40c84fda4a42b4c6fe5b5c68937ae8f907`
 
 ### Состав комплекта (`REANE-Android-Doctor-v1.0.1-Windows.zip`)
 
 | Файл | Назначение | Размер | Статус | SHA-256 (префикс) |
 |---|---|---:|---|---|
-| `Android-Doctor.ps1` | Основной подписанный скрипт диагностики и оптимизации Android (Authenticode SIP + TSA) | `83261` B | `Signed` | `ddb1d12861ce3119…` |
-| `1-Check-Phone.cmd` | Режим Read-Only: полная диагностика смартфона + HTML-отчёт без изменений | `6410` B | `Signed` | `4c32bc814b139fa8…` |
-| `2-Fix-Phone-Menu.cmd` | Интерактивное меню оптимизации с JSON-бэкапом и отчётом ДО → ПОСЛЕ | `6401` B | `Signed` | `7e409ecec8e160b5…` |
-| `3-Rollback-Phone.cmd` | Полный откат настроек и пакетов из JSON-бэкапа в 1 клик | `6415` B | `Signed` | `4803f32fe4fed508…` |
-| `Install-REANE-RootCA.cmd` | Опциональная установка корневого сертификата REANE Root CA | `6478` B | `Signed` | `0ba383aade72028c…` |
+| `Android-Doctor.ps1` | Подписанный скрипт Android-Doctor со встроенной самопроверкой подписи и анти-модификацией | `88960` B | `Signed` | `873b26de445ed0c7…` |
+| `1-Check-Phone.cmd` | Read-Only диагностика + проверка подписи REANE Trust перед запуском | `6880` B | `Signed` | `684867786e64c8ed…` |
+| `2-Fix-Phone-Menu.cmd` | Интерактивное меню оптимизации + проверка подписи REANE Trust | `6871` B | `Signed` | `e252ba5107b22bda…` |
+| `3-Rollback-Phone.cmd` | Полный откат из JSON-бэкапа + проверка подписи REANE Trust | `6885` B | `Signed` | `68f7a57d6c46c239…` |
+| `REANE-Verify-Integrity.ps1` | Подписанный модуль криптографической проверки подписи, Root CA и защиты от модификации | `21211` B | `Signed` | `2b6c37c758da879b…` |
+| `Install-REANE-RootCA.cmd` | Установка корневого сертификата REANE Root CA в 1 клик | `6478` B | `Signed` | `0ba383aade72028c…` |
 | `REANE-Root-CA.cer` | Корневой сертификат REANE Ecosystem Trust Root CA | `2021` B | `Verified` | `75ec24fae324f957…` |
 | `README.md` | Полное руководство по режимам и модулям Android-Doctor | `3835` B | `Verified` | `3fdeade5c3e567d1…` |
 | `LICENSE` | Свободная открытая лицензия MIT | `1099` B | `Verified` | `e8ba080ac2d7da92…` |
-| `SHA256SUMS.txt` | Контрольные суммы SHA-256 всех файлов комплекта | `668` B | `Verified` | `6a801042fefc0d2b…` |
+| `SHA256SUMS.txt` | Контрольные суммы SHA-256 всех файлов комплекта | `761` B | `Verified` | `bbe97dc23e83a371…` |
 
 ---
 
